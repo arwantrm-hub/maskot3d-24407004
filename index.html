@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maskot 3D — KOLING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #FCF6E6;
+      --surface: #F4E7C8;
+      --card: #FFFDF7;
+      --ink: #241812;
+      --muted: #6B5649;
+      --line: #E5D4B3;
+      --accent: #1E3F8A;
+      --accent-hover: #16316E;
+      --red-badge: #D92B2B;
+      --stage-top: #F9E9BE;
+      --stage-bottom: #EBD49E;
+    }
+
+    body[data-light="sore"] {
+      --stage-top: #F6DFB0;
+      --stage-bottom: #E0BC82;
+    }
+
+    body[data-light="studio"] {
+      --stage-top: #F8F6F0;
+      --stage-bottom: #EAE5D9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red-badge);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-tag {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .workspace {
+      display: grid;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage-wrap {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: radial-gradient(circle at 50% 42%, var(--stage-top) 0%, var(--stage-bottom) 100%);
+      transition: background 0.35s ease;
+    }
+
+    model-viewer {
+      display: block;
+      width: 100%;
+      height: 58svh;
+      min-height: 360px;
+      max-height: 620px;
+      --poster-color: transparent;
+    }
+
+    .stage-tools {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(36, 24, 18, 0.14);
+      background: rgba(255, 253, 247, 0.9);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: #FFFFFF;
+      border-color: rgba(36, 24, 18, 0.3);
+    }
+
+    .icon-btn[aria-pressed="false"] {
+      color: var(--muted);
+    }
+
+    .drag-hint {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 3;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: rgba(255, 253, 247, 0.88);
+      border: 1px solid rgba(36, 24, 18, 0.1);
+      padding: 6px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .drag-hint.hidden {
+      opacity: 0;
+    }
+
+    .tombol-ar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(30, 63, 138, 0.28);
+      transition: background 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tombol-ar:hover {
+      background: var(--accent-hover);
+    }
+
+    .tombol-ar:active {
+      transform: translateX(-50%) scale(0.98);
+    }
+
+    .loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(252, 246, 230, 0.85);
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .loader.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .loader-track {
+      width: 170px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    .panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--muted);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF7;
+    }
+
+    .story-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .story-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .story-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .light-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .light-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .light-btn:hover {
+      border-color: var(--muted);
+    }
+
+    .light-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFDF7;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .notes-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface);
+    }
+
+    .notes-list li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .notes-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (min-width: 880px) {
+      .page {
+        padding: 28px 24px 32px;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1.35fr) 360px;
+        gap: 22px;
+      }
+
+      model-viewer {
+        height: min(74vh, 620px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body data-light="siang">
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <p class="brand-eyebrow">Etalase Interaktif 3D &amp; AR</p>
+        <h1>Maskot KOLING</h1>
+      </div>
+      <span class="badge-tag">Karakter Cup</span>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-wrap" aria-label="Pratinjau 3D Maskot KOLING">
+        <div class="drag-hint" id="dragHint">Geser untuk putar · Cubit untuk perbesar</div>
+
+        <div class="stage-tools">
+          <button type="button" class="icon-btn" id="toggleRotate" aria-pressed="true">
+            <span id="rotateLabel">Jeda Putar</span>
+          </button>
+          <button type="button" class="icon-btn" id="resetView">Reset</button>
+        </div>
+
+        <model-viewer
+          id="mascotViewer"
+          src="maskot-3d.glb"
+          alt="Maskot 3D KOLING"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          camera-controls
+          touch-action="pan-y"
+          auto-rotate
+          auto-rotate-delay="1200"
+          rotation-per-second="18deg"
+          shadow-intensity="0.9"
+          shadow-softness="0.7"
+          exposure="1.05"
+          tone-mapping="commerce"
+          interaction-prompt="none"
+          camera-orbit="0deg 82deg 108%"
+        >
+          <div slot="progress-bar" class="loader" id="loader">
+            <span class="loader-label" id="loaderText">Menyiapkan maskot 3D...</span>
+            <div class="loader-track">
+              <div class="loader-bar" id="loaderBar"></div>
+            </div>
+          </div>
+
+          <button slot="ar-button" class="tombol-ar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+              <path d="M12 12l8-4.5"/>
+              <path d="M12 12v9"/>
+              <path d="M12 12L4 7.5"/>
+            </svg>
+            Lihat di ruanganmu
+          </button>
+        </model-viewer>
+      </section>
+
+      <aside class="panel">
+        <div class="card">
+          <p class="section-label">Sudut Pandang</p>
+          <div class="chip-row" id="viewButtons">
+            <button type="button" class="chip active" data-view="utuh">Utuh</button>
+            <button type="button" class="chip" data-view="wajah">Wajah</button>
+            <button type="button" class="chip" data-view="logo">Logo Koling</button>
+            <button type="button" class="chip" data-view="tutup">Tutup &amp; Bibir</button>
+            <button type="button" class="chip" data-view="sepatu">Sepatu &amp; Kaki</button>
+          </div>
+
+          <div class="story-box" aria-live="polite">
+            <p class="story-title" id="storyTitle">Karakter Gelas KOLING</p>
+            <p class="story-desc" id="storyDesc">Putar 360 derajat untuk melihat bentuk utuh karakter cup dengan sarung tangan putih dan sepatu kets biru, atau tekan tombol AR di HP.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-label">Suasana Cahaya</p>
+          <div class="light-grid" id="lightButtons">
+            <button type="button" class="light-btn active" data-light="siang">Siang Cerah</button>
+            <button type="button" class="light-btn" data-light="sore">Sore Hangat</button>
+            <button type="button" class="light-btn" data-light="studio">Studio Bersih</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-label">Detail Karakter</p>
+          <ul class="notes-list">
+            <li><span>Badan</span><strong>Cup Lapisan Cokelat &amp; Busa</strong></li>
+            <li><span>Aksesori</span><strong>Sarung Tangan Putih &amp; Kets</strong></li>
+            <li><span>Motif Bawah</span><strong>Pola Zig-Zag Biru Putih</strong></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <p>Dibuat dengan AI: Hunyuan 3D.</p>
+      <p>Buka di Chrome (Android) atau Safari (iPhone) untuk mode AR.</p>
+    </footer>
+  </div>
+
+  <script>
+    const viewer = document.getElementById('mascotViewer');
+    const loader = document.getElementById('loader');
+    const loaderBar = document.getElementById('loaderBar');
+    const loaderText = document.getElementById('loaderText');
+    const dragHint = document.getElementById('dragHint');
+    const toggleRotateBtn = document.getElementById('toggleRotate');
+    const rotateLabel = document.getElementById('rotateLabel');
+    const resetViewBtn = document.getElementById('resetView');
+    const viewButtons = document.querySelectorAll('#viewButtons .chip');
+    const lightButtons = document.querySelectorAll('#lightButtons .light-btn');
+    const storyTitle = document.getElementById('storyTitle');
+    const storyDesc = document.getElementById('storyDesc');
+
+    let modelCenter = { x: 0, y: 0.57, z: 0 };
+    let modelSize = { x: 0.77, y: 1.15, z: 0.65 };
+
+    const views = {
+      utuh: {
+        orbit: '0deg 82deg 108%',
+        yOffset: 0,
+        rotate: true,
+        title: 'Karakter Gelas KOLING',
+        desc: 'Putar 360 derajat untuk melihat bentuk utuh karakter cup dengan sarung tangan putih dan sepatu kets biru, atau tekan tombol AR di HP.'
+      },
+      wajah: {
+        orbit: '0deg 78deg 60%',
+        yOffset: 0.14,
+        rotate: false,
+        title: 'Ekspresi Mata & Senyum',
+        desc: 'Mata besar berbinar dan senyum ramah berada di batas gradasi lapisan busa krem dan cokelat pada bagian atas cup.'
+      },
+      logo: {
+        orbit: '0deg 88deg 64%',
+        yOffset: -0.06,
+        rotate: false,
+        title: 'Emblem Rakun & Tipografi KOLING',
+        desc: 'Logo karakter rakun biru dengan aksen merah, tulisan KOLING, serta tangan kanan putih yang menunjuk ke arah depan.'
+      },
+      tutup: {
+        orbit: '-24deg 52deg 70%',
+        yOffset: 0.34,
+        rotate: false,
+        title: 'Tutup Bening & Pegangan Lingkar',
+        desc: 'Bagian atas dilengkapi tutup plastik bening dengan kait pegangan melengkung di sisi kanan atas.'
+      },
+      sepatu: {
+        orbit: '0deg 92deg 68%',
+        yOffset: -0.38,
+        rotate: false,
+        title: 'Pola Zig-Zag & Sepatu Kets',
+        desc: 'Bagian bawah cup dihiasi garis zig-zag biru-putih selang-seling, lengkap dengan kaki cokelat dan sepatu biru berujung putih.'
+      }
+    };
+
+    const lights = {
+      siang: { exposure: '1.05', shadow: '0.9', softness: '0.7' },
+      sore: { exposure: '0.92', shadow: '1.2', softness: '0.45' },
+      studio: { exposure: '1.15', shadow: '0.65', softness: '1' }
+    };
+
+    function setAutoRotate(enabled) {
+      if (enabled) {
+        viewer.setAttribute('auto-rotate', '');
+      } else {
+        viewer.removeAttribute('auto-rotate');
+      }
+      toggleRotateBtn.setAttribute('aria-pressed', String(enabled));
+      rotateLabel.textContent = enabled ? 'Jeda Putar' : 'Putar';
+    }
+
+    function applyView(key) {
+      const v = views[key];
+      if (!v) return;
+      const targetY = (modelCenter.y + modelSize.y * v.yOffset).toFixed(3);
+      viewer.cameraTarget = `${modelCenter.x.toFixed(3)}m ${targetY}m ${modelCenter.z.toFixed(3)}m`;
+      viewer.cameraOrbit = v.orbit;
+      setAutoRotate(v.rotate);
+      storyTitle.textContent = v.title;
+      storyDesc.textContent = v.desc;
+
+      viewButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === key);
+      });
+    }
+
+    viewer.addEventListener('progress', (event) => {
+      const pct = Math.round(event.detail.totalProgress * 100);
+      loaderBar.style.width = `${pct}%`;
+      loaderText.textContent = pct < 100 ? `Menyiapkan maskot 3D (${pct}%)...` : 'Selesai';
+      if (pct >= 100) {
+        setTimeout(() => loader.classList.add('hide'), 200);
+      }
+    });
+
+    viewer.addEventListener('load', () => {
+      modelCenter = viewer.getBoundingBoxCenter();
+      modelSize = viewer.getDimensions();
+      loader.classList.add('hide');
+    });
+
+    viewer.addEventListener('pointerdown', () => {
+      dragHint.classList.add('hidden');
+    }, { once: true });
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyView(btn.dataset.view));
+    });
+
+    lightButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.light;
+        const cfg = lights[mode];
+        document.body.dataset.light = mode;
+        viewer.setAttribute('exposure', cfg.exposure);
+        viewer.setAttribute('shadow-intensity', cfg.shadow);
+        viewer.setAttribute('shadow-softness', cfg.softness);
+
+        lightButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    toggleRotateBtn.addEventListener('click', () => {
+      const active = toggleRotateBtn.getAttribute('aria-pressed') === 'true';
+      setAutoRotate(!active);
+    });
+
+    resetViewBtn.addEventListener('click', () => {
+      applyView('utuh');
+    });
+  </script>
+</body>
+</html>
